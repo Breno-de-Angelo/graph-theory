@@ -1,0 +1,78 @@
+\documentclass[border=6pt]{standalone}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+
+\definecolor{corborda}{RGB}{60,60,60}
+\definecolor{corpalavrachave}{RGB}{0,0,140}
+\definecolor{cornota}{RGB}{100,100,100}
+
+\newcommand{\pc}[1]{\textcolor{corpalavrachave}{\textbf{#1}}}
+
+\newlength{\indentstep}
+\setlength{\indentstep}{1.6em}
+
+\begin{document}
+\fboxsep=14pt
+\fboxrule=0.8pt
+\fcolorbox{corborda}{white}{%
+\begin{minipage}{13cm}
+\setlength{\parindent}{0pt}
+\normalfont
+
+{\large\textbf{Algoritmo de Dinic (capacidade unitária)}} \\[8pt]
+
+\textbf{Entrada.} Grafo $G=(V,E)$, direcionado ou não (arestas não direcionadas viram
+dois arcos antiparalelos de capacidade $1$), e dois vértices distintos $s,t \in V$.
+Cada $u \in V$ tem uma lista de adjacência fixa $\mathit{adj}(u)$ com seus arcos de
+saída em $G_L$, indexada de $0$ a $\mathit{grau}_{G_L}^+(u)-1$; $\mathit{adj}(u)[i]$
+denota o arco $(u,v)$ de índice $i$ nessa lista. \\[8pt]
+
+\hrule
+\vspace{8pt}
+\textbf{Algoritmo 1} \ $\textsc{Dinic}(G,s,t)$ \\[4pt]
+\hrule
+\vspace{6pt}
+
+1:\hspace{\indentstep} $\mathit{fluxo} \gets 0$ \\
+2:\hspace{\indentstep} \pc{para todo} $(u,v) \in E$ \pc{faça} $\mathit{cap}(u,v) \gets 1$;\hspace{0.6em} $\mathit{cap}(v,u) \gets 0$ \\
+3:\hspace{\indentstep} \pc{repita} \\
+4:\hspace{2\indentstep} $G_L, \mathit{nivel}[\,\cdot\,] \gets \textsc{BFS}(s)$ \\
+5:\hspace{2\indentstep} \pc{se} $\mathit{nivel}[t] = \infty$ \pc{então pare} \\
+6:\hspace{2\indentstep} $\mathit{proxima}[v] \gets 0$ para todo $v$ \\
+7:\hspace{2\indentstep} \pc{repita} \\
+8:\hspace{3\indentstep} $\mathit{caminho} \gets \textsc{DFS}(s)$ \\
+9:\hspace{3\indentstep} \pc{se} $\mathit{caminho}$ não encontrado \pc{então pare} \\
+10:\hspace{3\indentstep} \pc{para todo} $(u,v) \in \mathit{caminho}$ \pc{faça} \\
+11:\hspace{4\indentstep} $\mathit{cap}(u,v) \gets 0$;\hspace{0.6em} $\mathit{cap}(v,u) \gets 1$ \\
+12:\hspace{3\indentstep} $\mathit{fluxo} \gets \mathit{fluxo} + 1$ \\
+13:\hspace{\indentstep} \pc{retorne} $\mathit{fluxo}$ \\[10pt]
+
+\hrule
+\vspace{8pt}
+\textbf{Algoritmo 2} \ $\textsc{DFS}(u)$ \\[4pt]
+\hrule
+\vspace{6pt}
+
+1:\hspace{\indentstep} \pc{se} $u = t$ \pc{então retorne} caminho encontrado \\
+2:\hspace{\indentstep} \pc{enquanto} $\mathit{proxima}[u] < \mathit{grau_{G_L}^+}(u)$ \pc{faça} \\
+3:\hspace{2\indentstep} $(u,v) \gets \mathit{adj}(u)[\mathit{proxima}[u]]$ \\
+4:\hspace{2\indentstep} \pc{se} $\mathit{cap}(u,v) > 0$ \pc{então} \\
+5:\hspace{3\indentstep} \pc{se} $\textsc{DFS}(v)$ encontrou $t$ \pc{então retorne} caminho \\
+6:\hspace{2\indentstep} $\mathit{proxima}[u] \gets \mathit{proxima}[u] + 1$ \hfill \textit{(aresta nunca reexaminada)} \\
+7:\hspace{\indentstep} \pc{retorne} não encontrado \\[10pt]
+
+\hrule
+\vspace{6pt}
+{\small\color{cornota}
+\textbf{Observação.} Como $\mathit{cap} \in \{0,1\}$, todo caminho encontrado satura em
+exatamente 1 unidade de fluxo. A busca de \textsc{DFS} só segue arestas do grafo de
+níveis, e $\mathit{proxima}[u]$ nunca reexamina uma aresta já descartada na mesma fase,
+o que torna o custo de uma fase $O(E)$. Pelo teorema de Even--Tarjan, em redes de
+capacidade unitária há $O(\sqrt{E})$ fases, dando complexidade total $O(E\sqrt{E})$.}
+
+\end{minipage}%
+}
+\end{document}
